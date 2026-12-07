@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ahmad Reza Fadilah — Dashboard Penjualan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+  --soft:var(--soft); --soft2:var(--soft2); --btn:#0c1a2b; --glass:rgba(243,245,248,.9); --field:#fff;
+  --ink:#0c1a2b; --muted:#64748b; --bg:#f3f5f8; --card:#fff; --line:#e4e9f0;
+  --brand:#0e7c86; --brand-2:#f2a93b; --side:#0b1f33; --side-2:#123450;
+  --ok:#059669; --warn:#d97706; --err:#e11d48;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --soft:#0f1a2b; --soft2:#1d2b42; --btn:#2a3d58; --glass:rgba(11,18,32,.88); --field:#0f1a2b;
+  --ink:#e6edf5; --muted:#93a4b8; --bg:#0b1220; --card:#111c2e; --line:#1f2d42;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --soft:#0f1a2b; --soft2:#1d2b42; --btn:#2a3d58; --glass:rgba(11,18,32,.88); --field:#0f1a2b;
+  --ink:#e6edf5; --muted:#93a4b8; --bg:#0b1220; --card:#111c2e; --line:#1f2d42;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:calc(84px + env(safe-area-inset-top,0px))}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);display:flex;min-height:100vh;font-size:14px}
+a{color:inherit;text-decoration:none}
+
+/* sidebar */
+.side{width:248px;background:linear-gradient(180deg,var(--side),var(--side-2));color:#cfe0ee;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;flex-shrink:0;z-index:40}
+.brand{padding:24px 22px 18px;display:flex;gap:12px;align-items:center}
+.logo{width:38px;height:38px;border-radius:11px;background:conic-gradient(from 220deg,var(--brand),var(--brand-2),var(--brand));display:grid;place-items:center;color:#fff;font-weight:800}
+.brand b{display:block;color:#fff;font-size:16px;letter-spacing:.2px}
+.brand small{font-size:11px;color:#8fb0c8}
+.nav{padding:10px 12px;display:flex;flex-direction:column;gap:2px;flex:1}
+.nav a{padding:11px 14px;border-radius:10px;font-weight:500;display:flex;gap:11px;align-items:center;color:#b8cfe0;transition:.15s}
+.nav a svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav a:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav a.active{background:rgba(242,169,59,.14);color:#fff;box-shadow:inset 3px 0 0 var(--brand-2)}
+.side-foot{margin:14px;padding:14px;border-radius:12px;background:rgba(255,255,255,.05);font-size:12px;line-height:1.5}
+.side-foot b{color:#fff;display:block;margin-bottom:2px}
+.side-foot input{width:100%;margin-top:10px;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font:12px 'Plus Jakarta Sans',sans-serif;outline:none}
+.side-foot input::placeholder{color:#8fb0c8}.side-foot input:focus{border-color:var(--brand-2)}
+.side-foot button{width:100%;margin-top:8px;padding:8px;border:0;border-radius:8px;background:var(--brand);color:#fff;font:700 12px 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+.side-foot button:hover{filter:brightness(1.1)}.side-foot button.lnk{background:none;color:#8fb0c8;font-weight:500;text-decoration:underline;padding:4px}
+.fbtn{display:block;text-align:center;margin-top:10px;padding:8px;border-radius:8px;background:var(--brand);color:#fff;font:700 12px 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+.side{padding-top:env(safe-area-inset-top,0px)}
+.scrim{display:none}
+
+/* main */
+.wrap{flex:1;min-width:0}
+header{position:sticky;top:0;z-index:30;background:var(--glass);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:14px 28px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.burger{display:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;width:40px;height:40px;cursor:pointer}
+.title{flex:1;min-width:200px}
+.title h1{font-size:19px;font-weight:800;letter-spacing:-.2px}
+.title p{font-size:12px;color:var(--muted);margin-top:2px}
+.hstat{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:99px;font-size:12px;font-weight:700;border:1px solid;background:var(--card)}
+.badge i{width:9px;height:9px;border-radius:50%;background:currentColor}
+.badge.connected{color:var(--ok);border-color:#a7f3d0;background:#ecfdf5}.badge.connected i{animation:pulse 2s infinite}
+.badge.syncing{color:var(--warn);border-color:#fde68a;background:#fffbeb}.badge.syncing i{animation:pulse .7s infinite}
+.badge.error{color:var(--err);border-color:#fecdd3;background:#fff1f2}
+@keyframes pulse{50%{opacity:.25;transform:scale(.8)}}
+.upd{font-size:12px;color:var(--muted);line-height:1.35}.upd b{color:var(--ink)}
+.btn{border:0;background:var(--btn);color:#fff;font:600 12px 'Plus Jakarta Sans';padding:9px 14px;border-radius:10px;cursor:pointer}
+.btn:hover{filter:brightness(1.15)}
+main{padding:24px 28px 48px;max-width:1360px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+.banner{display:none;padding:12px 16px;border-radius:12px;font-size:13px;font-weight:500}
+.banner.show{display:block}.banner.demo{background:#eff6ff;color:#1e40af;border:1px solid #bfdbfe}.banner.err{background:#fff1f2;color:#9f1239;border:1px solid #fecdd3}
+
+h2.sec{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1.1px;color:var(--muted);margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 1px 2px rgba(12,26,43,.03)}
+.card h3{font-size:14px;font-weight:700;margin-bottom:2px}
+.card .sub{font-size:12px;color:var(--muted);margin-bottom:14px}
+
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.kpi{position:relative;overflow:hidden;padding:18px}
+.kpi::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c,var(--brand))}
+.kpi label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted)}
+.kpi .v{font-size:23px;font-weight:800;margin:8px 0 4px;letter-spacing:-.5px;word-break:break-word}
+.kpi .n{font-size:12px;color:var(--muted)}
+.flash{animation:flash 1.2s}
+@keyframes flash{0%{background:#fef3c7;box-shadow:0 0 0 6px #fef3c7}100%{background:transparent;box-shadow:none}}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.ch{position:relative;height:270px}
+.ch.tall{height:300px}
+
+.insights{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.ins{padding:16px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(180deg,var(--card),var(--soft))}
+.ins small{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--muted)}
+.ins strong{display:block;font-size:19px;font-weight:800;margin:6px 0 2px}
+.ins span{font-size:12px;color:var(--muted)}
+.up{color:var(--ok)!important;font-weight:700}.down{color:var(--err)!important;font-weight:700}
+
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--soft)}
+.tbl td{padding:11px 12px;border-bottom:1px solid var(--soft2)}
+.tbl .r{text-align:right;font-variant-numeric:tabular-nums}
+.tbl tbody tr:hover{background:var(--soft)}
+.scroll{overflow:auto;max-height:520px;border:1px solid var(--line);border-radius:12px}
+.scroll .tbl th{position:sticky;top:0;z-index:1}
+th.s{cursor:pointer;user-select:none}th.s:hover{color:var(--ink)}
+.bar{height:6px;border-radius:99px;background:var(--soft2);min-width:90px}.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--brand),var(--brand-2))}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools input,.tools select{font:500 13px 'Plus Jakarta Sans';padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);outline:none}
+.tools input:focus,.tools select:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(14,124,134,.15)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.row-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+
+@media(max-width:1180px){.kpis{grid-template-columns:repeat(3,1fr)}.grid3{grid-template-columns:1fr 1fr}.insights{grid-template-columns:1fr 1fr}}
+@media(max-width:860px){
+  .side{position:fixed;left:0;top:0;transform:translateX(-100%);transition:.25s}
+  .side.open{transform:none}
+  .scrim.show{display:block;position:fixed;inset:0;background:rgba(5,15,25,.5);z-index:35}
+  .burger{display:grid;place-items:center}
+  header,main{padding-left:16px;padding-right:16px}
+  .grid2,.grid3,.insights{grid-template-columns:1fr}
+  .kpis{grid-template-columns:1fr 1fr}
+}
+@media(max-width:480px){.kpis{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<aside class="side" id="side">
+  <div class="brand"><div class="logo">A</div><div><b>Ahmad Reza Fadilah</b><small>Live Sales Analytics</small></div></div>
+  <nav class="nav" id="nav">
+    <a href="#ringkasan" class="active"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>Ringkasan</a>
+    <a href="#grafik"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>Grafik</a>
+    <a href="#analisis"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 00-4 12.7c.6.5 1 1.2 1 2V17h6v-.3c0-.8.4-1.5 1-2A7 7 0 0012 2z"/></svg>Analisis</a>
+    <a href="#tabel"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg>Data Penjualan</a>
+  </nav>
+  <div class="side-foot"><b>Sumber data</b><span id="srcInfo">–</span>
+    <label class="fbtn">Muat file CSV terbaru<input id="srcFile" type="file" accept=".csv,text/csv" hidden></label>
+    <button id="srcReset" type="button" class="lnk">Pakai data bawaan</button></div>
+  </aside>
+<div class="scrim" id="scrim"></div>
+
+<div class="wrap">
+<header>
+  <button class="burger" id="burger" aria-label="Menu">☰</button>
+  <div class="title"><h1>Dashboard Penjualan Produk</h1><p id="periode">Memuat data…</p></div>
+  <div class="hstat">
+    <span class="badge syncing" id="badge"><i></i><span id="badgeText">Syncing…</span></span>
+    <div class="upd">Last Updated<br><b id="lastUpd">–</b></div>
+    <button class="btn" id="btnCsv">⬇ Export CSV</button>
+  </div>
+</header>
+
+<main>
+  <div class="banner" id="banner"></div>
+
+  <section id="ringkasan">
+    <h2 class="sec">Ringkasan</h2>
+    <div class="kpis">
+      <div class="card kpi" style="--c:#0e7c86"><label>Total Revenue</label><div class="v" id="kRev">–</div><div class="n" id="kRevN"></div></div>
+      <div class="card kpi" style="--c:#f2a93b"><label>Total Produk Terjual</label><div class="v" id="kUnit">–</div><div class="n" id="kUnitN"></div></div>
+      <div class="card kpi" style="--c:#6d5bd0"><label>Total Sisa Stok</label><div class="v" id="kStok">–</div><div class="n">Posisi stok terbaru tiap produk</div></div>
+      <div class="card kpi" style="--c:#e0556b"><label>Jenis Produk</label><div class="v" id="kJenis">–</div><div class="n" id="kJenisN"></div></div>
+      <div class="card kpi" style="--c:#2f7de1"><label>Penjualan Tertinggi</label><div class="v" id="kTop">–</div><div class="n" id="kTopN"></div></div>
+    </div>
+  </section>
+
+  <section id="grafik">
+    <h2 class="sec">Grafik</h2>
+    <div class="grid2">
+      <div class="card"><h3>Total Revenue per Bulan</h3><div class="sub">Akumulasi seluruh produk</div><div class="ch"><canvas id="cRevBulan"></canvas></div></div>
+      <div class="card"><h3>Produk Terjual per Bulan</h3><div class="sub">Jumlah unit</div><div class="ch"><canvas id="cUnitBulan"></canvas></div></div>
+    </div>
+    <div class="grid3" style="margin-top:16px">
+      <div class="card"><h3>Penjualan per Jenis Produk</h3><div class="sub">Total unit terjual</div><div class="ch tall"><canvas id="cUnitProduk"></canvas></div></div>
+      <div class="card"><h3>Kontribusi Revenue</h3><div class="sub">Porsi tiap produk</div><div class="ch tall"><canvas id="cRevProduk"></canvas></div></div>
+      <div class="card"><h3>Perkembangan Sisa Stok</h3><div class="sub">Stok tiap produk per bulan</div><div class="ch tall"><canvas id="cStok"></canvas></div></div>
+    </div>
+  </section>
+
+  <section id="analisis">
+    <h2 class="sec">Analisis Otomatis</h2>
+    <div class="insights" id="insights"></div>
+    <div class="card" style="margin-top:16px">
+      <h3>Perbandingan Performa Antarbulan</h3><div class="sub">Perubahan dibanding bulan sebelumnya</div>
+      <div class="scroll" style="max-height:none"><table class="tbl" id="monthTbl"></table></div>
+    </div>
+  </section>
+
+  <section id="tabel" class="card">
+    <div class="row-head">
+      <div><h3>Tabel Data Penjualan</h3><div class="sub" id="tblCount" style="margin:2px 0 0"></div></div>
+      <div class="tools">
+        <input id="q" type="search" placeholder="Cari bulan / produk…">
+        <select id="fBulan"></select>
+        <select id="fProduk"></select>
+      </div>
+    </div>
+    <div class="scroll"><table class="tbl">
+      <thead><tr>
+        <th class="s" data-c="_m">Bulan ↕</th><th class="s" data-c="produk">Jenis Produk ↕</th>
+        <th class="s r" data-c="terjual">Produk Terjual ↕</th><th class="s r" data-c="stok">Sisa Stok ↕</th><th class="s r" data-c="revenue">Revenue Produk ↕</th>
+      </tr></thead><tbody id="tbody"></tbody></table></div>
+  </section>
+</main>
+</div>
+
+<script>
+'use strict';
+/* ================= util ================= */
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nf = new Intl.NumberFormat('id-ID');
+const rp = (n) => 'Rp ' + nf.format(Math.round(n));
+const rpShort = (n) => { const a = Math.abs(n); return a >= 1e9 ? (n / 1e9).toFixed(2).replace('.', ',') + ' M' : a >= 1e6 ? (n / 1e6).toFixed(a >= 1e8 ? 0 : 1).replace('.', ',') + ' jt' : nf.format(n); };
+const pct = (a, b) => (b ? ((a - b) / b) * 100 : null);
+const PALETTE = ['#0e7c86', '#f2a93b', '#6d5bd0', '#e0556b', '#2f7de1', '#3fae6b', '#c2571a', '#8a8f98'];
+
+const S = { rows: [], meta: {}, sort: { c: '_m', asc: true }, sse: false, sheet: 'syncing', sheetMsg: '', charts: {}, colors: {} };
+
+/* ================= agregasi ================= */
+function aggregate(rows) {
+  const months = [], mSeen = new Map();
+  rows.forEach((r) => { if (!mSeen.has(r.bulan)) { mSeen.set(r.bulan, r._m); months.push(r.bulan); } });
+  months.sort((a, b) => mSeen.get(a) - mSeen.get(b));
+  const products = [...new Set(rows.map((r) => r.produk))].sort((a, b) => a.localeCompare(b, 'id'));
+  products.forEach((p, i) => { if (!S.colors[p]) S.colors[p] = PALETTE[Object.keys(S.colors).length % PALETTE.length]; });
+
+  const byMonth = months.map((m) => {
+    const rs = rows.filter((r) => r.bulan === m);
+    return { bulan: m, terjual: sum(rs, 'terjual'), revenue: sum(rs, 'revenue') };
+  });
+  const byProd = products.map((p) => {
+    const rs = rows.filter((r) => r.produk === p);
+    const last = rs.reduce((a, b) => (b._m > a._m || (b._m === a._m && b._r >= a._r) ? b : a)); // baris terbaru
+    return { produk: p, terjual: sum(rs, 'terjual'), revenue: sum(rs, 'revenue'), stokTerbaru: last.stok, bulanStok: last.bulan };
+  });
+  // stok per produk per bulan (baris terakhir di bulan tsb)
+  const stokSeries = products.map((p) => ({
+    produk: p,
+    data: months.map((m) => { const rs = rows.filter((r) => r.produk === p && r.bulan === m); return rs.length ? rs[rs.length - 1].stok : null; })
+  }));
+  return { months, products, byMonth, byProd, stokSeries };
+}
+const sum = (a, k) => a.reduce((s, r) => s + (r[k] || 0), 0);
+const maxBy = (a, k) => a.reduce((m, x) => (m === null || x[k] > m[k] ? x : m), null);
+const minBy = (a, k) => a.reduce((m, x) => (m === null || x[k] < m[k] ? x : m), null);
+
+/* ================= render ================= */
+function setText(id, text) { const el = $(id); if (el.textContent !== text) { el.textContent = text; const card = el.closest('.card'); if (card && S.rendered) { card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash'); } } }
+
+function renderAll() {
+  const rows = S.rows, A = (S.agg = aggregate(rows));
+  const has = rows.length > 0;
+  $('periode').textContent = has ? `Periode data: ${A.months[0]} – ${A.months[A.months.length - 1]} • ${rows.length} baris • ${A.products.length} produk` : 'Belum ada data di spreadsheet';
+
+  // KPI
+  const top = maxBy(A.byProd, 'terjual');
+  setText('kRev', rp(sum(rows, 'revenue'))); setText('kRevN', has ? `Rata-rata ${rpShort(sum(rows, 'revenue') / A.months.length)} / bulan` : '');
+  setText('kUnit', nf.format(sum(rows, 'terjual')) + ' unit'); setText('kUnitN', has ? `Rata-rata ${nf.format(Math.round(sum(rows, 'terjual') / A.months.length))} unit / bulan` : '');
+  setText('kStok', nf.format(sum(A.byProd, 'stokTerbaru')) + ' unit');
+  setText('kJenis', String(A.products.length)); setText('kJenisN', A.products.join(', '));
+  setText('kTop', top ? top.produk : '–'); setText('kTopN', top ? nf.format(top.terjual) + ' unit terjual' : '');
+
+  renderCharts(A); renderInsights(A); renderMonthTable(A); renderFilters(A); renderTable();
+  S.rendered = true;
+}
+
+/* ---------- charts (diperbarui in-place, tanpa re-create) ---------- */
+Chart.defaults.font.family = "'Plus Jakarta Sans',sans-serif";
+Chart.defaults.color = '#64748b';
+function upsert(key, cfg) {
+  const c = S.charts[key];
+  if (c) { c.data = cfg.data; c.options = cfg.options; c.update(); }
+  else S.charts[key] = new Chart($(key), cfg);
+}
+const base = { responsive: true, maintainAspectRatio: false, animation: { duration: 500 } };
+const cssv = (n, f) => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || f;
+const grid = { color: '#eef1f5' };
+function renderCharts(A) {
+  grid.color = cssv('--soft2', '#eef1f5');
+  const L = A.months, col = (p) => S.colors[p];
+  upsert('cRevBulan', { type: 'line', data: { labels: L, datasets: [{ label: 'Revenue', data: A.byMonth.map((m) => m.revenue), borderColor: '#0e7c86', backgroundColor: 'rgba(14,124,134,.13)', fill: true, tension: .35, pointRadius: 4, pointBackgroundColor: cssv('--card', '#fff'), pointBorderWidth: 2 }] },
+    options: { ...base, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ' ' + rp(c.parsed.y) } } }, scales: { y: { grid, beginAtZero: true, ticks: { callback: (v) => rpShort(v) } }, x: { grid: { display: false } } } } });
+  upsert('cUnitBulan', { type: 'bar', data: { labels: L, datasets: [{ label: 'Unit', data: A.byMonth.map((m) => m.terjual), backgroundColor: '#f2a93b', borderRadius: 7, maxBarThickness: 38 }] },
+    options: { ...base, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ' ' + nf.format(c.parsed.y) + ' unit' } } }, scales: { y: { grid, beginAtZero: true }, x: { grid: { display: false } } } } });
+  upsert('cUnitProduk', { type: 'bar', data: { labels: A.byProd.map((p) => p.produk), datasets: [{ data: A.byProd.map((p) => p.terjual), backgroundColor: A.byProd.map((p) => col(p.produk)), borderRadius: 7, maxBarThickness: 30 }] },
+    options: { ...base, indexAxis: 'y', plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ' ' + nf.format(c.parsed.x) + ' unit' } } }, scales: { x: { grid, beginAtZero: true }, y: { grid: { display: false } } } } });
+  upsert('cRevProduk', { type: 'doughnut', data: { labels: A.byProd.map((p) => p.produk), datasets: [{ data: A.byProd.map((p) => p.revenue), backgroundColor: A.byProd.map((p) => col(p.produk)), borderWidth: 3, borderColor: cssv('--card', '#fff') }] },
+    options: { ...base, cutout: '62%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, usePointStyle: true } }, tooltip: { callbacks: { label: (c) => { const t = c.dataset.data.reduce((a, b) => a + b, 0); return ` ${rp(c.parsed)} (${((c.parsed / t) * 100).toFixed(1).replace('.', ',')}%)`; } } } } } });
+  upsert('cStok', { type: 'line', data: { labels: L, datasets: A.stokSeries.map((s) => ({ label: s.produk, data: s.data, borderColor: col(s.produk), backgroundColor: col(s.produk), tension: .3, spanGaps: true, pointRadius: 3, borderWidth: 2 })) },
+    options: { ...base, interaction: { mode: 'index', intersect: false }, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, usePointStyle: true } } }, scales: { y: { grid, beginAtZero: true }, x: { grid: { display: false } } } } });
+}
+
+/* ---------- analisis ---------- */
+function renderInsights(A) {
+  if (!S.rows.length) { $('insights').innerHTML = '<div class="empty">Tidak ada data.</div>'; return; }
+  const laris = maxBy(A.byProd, 'terjual'), rev = maxBy(A.byProd, 'revenue'), stok = minBy(A.byProd, 'stokTerbaru');
+  const bUnit = maxBy(A.byMonth, 'terjual'), bRev = maxBy(A.byMonth, 'revenue');
+  const n = A.byMonth.length, last = A.byMonth[n - 1], prev = A.byMonth[n - 2];
+  let growth = { v: 'Data 1 bulan', s: 'Belum ada pembanding' };
+  if (prev) {
+    const g = pct(last.revenue, prev.revenue), cls = g >= 0 ? 'up' : 'down';
+    growth = { v: `${last.bulan} vs ${prev.bulan}`, s: `Revenue <span class="${cls}">${g >= 0 ? '▲' : '▼'} ${Math.abs(g).toFixed(1).replace('.', ',')}%</span> • Unit ${pctHtml(pct(last.terjual, prev.terjual))}` };
+  }
+  const items = [
+    ['Produk Paling Laris', laris.produk, `${nf.format(laris.terjual)} unit terjual`],
+    ['Revenue Produk Tertinggi', rev.produk, rp(rev.revenue)],
+    ['Bulan Penjualan Tertinggi', bUnit.bulan, `${nf.format(bUnit.terjual)} unit`],
+    ['Bulan Revenue Tertinggi', bRev.bulan, rp(bRev.revenue)],
+    ['Stok Paling Sedikit', stok.produk, `Sisa ${nf.format(stok.stokTerbaru)} unit (posisi ${stok.bulanStok})`],
+    ['Tren Bulan Terakhir', growth.v, growth.s]
+  ];
+  $('insights').innerHTML = items.map(([t, v, s]) => `<div class="ins"><small>${t}</small><strong>${esc(v)}</strong><span>${t === 'Tren Bulan Terakhir' ? s : esc(s)}</span></div>`).join('');
+}
+const pctHtml = (g) => g === null ? '–' : `<span class="${g >= 0 ? 'up' : 'down'}">${g >= 0 ? '▲' : '▼'} ${Math.abs(g).toFixed(1).replace('.', ',')}%</span>`;
+
+function renderMonthTable(A) {
+  const maxRev = Math.max(...A.byMonth.map((m) => m.revenue), 1);
+  $('monthTbl').innerHTML = `<thead><tr><th>Bulan</th><th class="r">Unit Terjual</th><th class="r">Δ Unit</th><th class="r">Revenue</th><th class="r">Δ Revenue</th><th>Proporsi Revenue</th></tr></thead><tbody>` +
+    A.byMonth.map((m, i) => { const p = A.byMonth[i - 1]; return `<tr><td><b>${esc(m.bulan)}</b></td><td class="r">${nf.format(m.terjual)}</td><td class="r">${p ? pctHtml(pct(m.terjual, p.terjual)) : '–'}</td><td class="r">${rp(m.revenue)}</td><td class="r">${p ? pctHtml(pct(m.revenue, p.revenue)) : '–'}</td><td><div class="bar"><i style="width:${(m.revenue / maxRev) * 100}%"></i></div></td></tr>`; }).join('') + '</tbody>';
+}
+
+/* ---------- tabel ---------- */
+function renderFilters(A) {
+  fill($('fBulan'), 'Semua Bulan', A.months); fill($('fProduk'), 'Semua Produk', A.products);
+}
+function fill(sel, all, list) {
+  const cur = sel.value;
+  sel.innerHTML = `<option value="">${all}</option>` + list.map((x) => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
+  sel.value = list.includes(cur) ? cur : '';
+}
+function renderTable() {
+  const q = $('q').value.trim().toLowerCase(), fb = $('fBulan').value, fp = $('fProduk').value;
+  let rows = S.rows.filter((r) => (!fb || r.bulan === fb) && (!fp || r.produk === fp) && (!q || r.bulan.toLowerCase().includes(q) || r.produk.toLowerCase().includes(q)));
+  const { c, asc } = S.sort;
+  rows = rows.slice().sort((a, b) => {
+    let x = a[c], y = b[c];
+    const cmp = typeof x === 'string' ? x.localeCompare(y, 'id') : x - y;
+    return (cmp || a._m - b._m || a._r - b._r) * (asc ? 1 : -1);
+  });
+  $('tblCount').textContent = `Menampilkan ${rows.length} dari ${S.rows.length} baris`;
+  $('tbody').innerHTML = rows.length ? rows.map((r) => `<tr><td><b>${esc(r.bulan)}</b></td><td><span class="dot" style="background:${S.colors[r.produk] || '#999'}"></span>${esc(r.produk)}</td><td class="r">${nf.format(r.terjual)}</td><td class="r">${nf.format(r.stok)}</td><td class="r"><b>${rp(r.revenue)}</b></td></tr>`).join('') : '<tr><td colspan="5" class="empty">Tidak ada data yang cocok.</td></tr>';
+}
+
+/* ================= sumber data (mandiri, tanpa backend) ================= */
+const MONTHS = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const MONTH_ALIAS = {jan:0,januari:0,january:0,feb:1,februari:1,february:1,mar:2,maret:2,march:2,apr:3,april:3,mei:4,may:4,jun:5,juni:5,june:5,jul:6,juli:6,july:6,agu:7,agt:7,ags:7,agustus:7,august:7,aug:7,sep:8,sept:8,september:8,okt:9,oktober:9,october:9,oct:9,nov:10,november:10,des:11,desember:11,december:11,dec:11};
+const HEADER_ALIAS = {bulan:'bulan',jenisproduk:'produk',jeniaproduk:'produk',jeniaprodus:'produk',jenisprodus:'produk',produk:'produk',namaproduk:'produk',produkterjual:'terjual',terjual:'terjual',jumlahterjual:'terjual',sisastok:'stok',stok:'stok',revenueproduk:'revenue',revenue:'revenue',pendapatan:'revenue'};
+// Data bawaan = isi file spreadsheet Anda apa adanya (termasuk typo header & huruf kapital; dirapikan oleh normalize)
+const EMBEDDED = {"headers": ["Bulan", "Jenia Produs", "Produk Terjual", "Sisa Stok", "Revenue Produk"], "values": [["Januari ", "Laptop", 52.0, 63.0, 650000000.0], ["Januari ", "Mouse", 28.0, 105.0, 9800000.0], ["Januari ", "Keyboard", 56.0, 92.0, 42000000.0], ["Februari", "Monitor", 42.0, 61.0, 134400000.0], ["Februari", "Headphone", 111.0, 174.0, 133200000.0], ["Februari", "Mouse", 36.0, 143.0, 12600000.0], ["Maret", "Laptop", 14.0, 42.0, 175000000.0], ["Maret", "Keyboard", 36.0, 90.0, 27000000.0], ["Maret", "Monitor", 54.0, 164.0, 172800000.0], ["April", "Headphone", 102.0, 41.0, 122400000.0], ["April", "Mouse", 96.0, 85.0, 336000000.0], ["April", "Keyboard", 116.0, 174.0, 87000000.0], ["Mei", "Laptop", 38.0, 91.0, 475000000.0], ["Mei", "Monitor", 82.0, 106.0, 262400000.0], ["Mei", "Headphone", 25.0, 75.0, 30000000.0], ["Juni", "Mouse", 114.0, 143.0, 39900000.0], ["Juni", "Keyboard", 68.0, 106.0, 51000000.0], ["Juni", "Monitor", 44.0, 90.0, 140800000.0], ["Juli", "Laptop", 33.0, 61.0, 412500000.0], ["Juli", "Headphone", 36.0, 132.0, 43200000.0], ["Juli", "Mouse", 27.0, 126.0, 12950000.0], ["Agustus", "Keyboard", 69.0, 102.0, 51750000.0], ["Agustus", "monitor", 30.0, 152.0, 96000000.0], ["Agustus", "Headphone", 93.0, 66.0, 111600000.0], ["September", "Laptop", 36.0, 55.0, 450000000.0], ["September", "Mouse", 95.0, 110.0, 33250000.0], ["September", "monitor", 105.0, 127.0, 336000000.0], ["September", "Headphone", 98.0, 84.0, 117600000.0]], "sheet": ""};
+
+function toNumber(v) {
+  if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
+  if (v === null || v === undefined) return 0;
+  let s = String(v).replace(/rp|\s/gi, '').replace(/[^0-9.,eE+-]/g, '');
+  if (!s) return 0;
+  if (/^-?\d+(\.\d+)?[eE][+-]?\d+$/.test(s)) return Number(s);
+  if (s.includes('.') && s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+  else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+  else if (/^-?\d{1,3}(,\d{3})+$/.test(s)) s = s.replace(/,/g, '');
+  else s = s.replace(',', '.');
+  const n = Number(s); return Number.isFinite(n) ? n : 0;
+}
+function monthIndex(v) {
+  if (typeof v !== 'string') return -1;
+  const iso = v.match(/^(\d{4})-(\d{2})-\d{2}/); if (iso) return Number(iso[2]) - 1;
+  const k = v.trim().toLowerCase().replace(/[^a-z]/g, ''); return k in MONTH_ALIAS ? MONTH_ALIAS[k] : -1;
+}
+const titleCase = (s) => s.trim().replace(/\s+/g, ' ').toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase());
+function normalize(headers, values) {
+  const idx = {};
+  headers.forEach((h, i) => { const k = HEADER_ALIAS[String(h).toLowerCase().replace(/[^a-z]/g, '')]; if (k && !(k in idx)) idx[k] = i; });
+  const missing = ['bulan','produk','terjual','stok','revenue'].filter((k) => !(k in idx));
+  if (missing.length) return { rows: [], missing };
+  const rows = [];
+  values.forEach((r, i) => {
+    const raw = String(r[idx.bulan] ?? '').trim(), produk = String(r[idx.produk] ?? '').trim();
+    if (!raw || !produk) return;
+    const mi = monthIndex(raw);
+    rows.push({ bulan: mi >= 0 ? MONTHS[mi] : titleCase(raw), _m: mi >= 0 ? mi : 99, produk: titleCase(produk), terjual: toNumber(r[idx.terjual]), stok: toNumber(r[idx.stok]), revenue: toNumber(r[idx.revenue]), _r: i });
+  });
+  return { rows, missing: [] };
+}
+function parseCSV(t) {
+  const out = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < t.length; i++) {
+    const ch = t[i];
+    if (q) { if (ch === '"') { if (t[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === ',') { row.push(cur); cur = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && t[i + 1] === '\n') i++; row.push(cur); cur = ''; out.push(row); row = []; }
+    else cur += ch;
+  }
+  if (cur !== '' || row.length) { row.push(cur); out.push(row); }
+  return out.filter((r) => r.some((c) => c.trim() !== ''));
+}
+/* ================= status & sinkronisasi ================= */
+function renderStatus() {
+  let state = 'connected', text = S.meta.source === 'file' ? 'File dimuat' : 'Data bawaan', msg = '';
+  if (S.sheet === 'error') { state = 'error'; text = 'Connection Error'; msg = 'Tidak dapat membaca spreadsheet: ' + S.sheetMsg + '. Menampilkan data terakhir yang berhasil dimuat.'; }
+  else if (S.sheet === 'syncing') { state = 'syncing'; text = 'Syncing…'; }
+  $('badge').className = 'badge ' + state; $('badgeText').textContent = text;
+  const b = $('banner');
+  if (msg) { b.className = 'banner show err'; b.textContent = msg; }
+  else if (S.meta.source === 'file') { b.className = 'banner show demo'; b.textContent = 'Menampilkan data dari file CSV yang Anda muat. Data hanya berlaku di browser ini.'; }
+  else { b.className = 'banner show demo'; b.textContent = 'Menampilkan data dari spreadsheet Anda (Januari–September). Untuk memperbarui, ekspor sheet sebagai CSV lalu muat lewat sidebar.'; }
+  $('srcInfo').textContent = S.meta.source === 'file' ? 'File CSV (lokal di browser)' : 'Data bawaan (spreadsheet Anda)';
+}
+function setUpdated(iso) { if (iso) $('lastUpd').textContent = new Date(iso).toLocaleTimeString('id-ID') + ' • ' + new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }); }
+
+function applyData(raw, source) {
+  const { rows, missing } = normalize(raw.headers || [], raw.values || []);
+  if (missing.length) throw new Error('kolom tidak ditemukan: ' + missing.join(', '));
+  const version = JSON.stringify(rows), first = !S.rendered, changed = version !== S.version;
+  S.meta = { source, sheet: raw.sheet || '' }; S.sheet = 'connected'; S.sheetMsg = '';
+  if (changed || first) {
+    S.rows = rows; S.version = version; S.lastChanged = new Date().toISOString(); renderAll();
+    if (!first) { S.sheet = 'syncing'; setTimeout(() => { S.sheet = 'connected'; renderStatus(); }, 700); }
+  }
+  setUpdated(S.lastChanged); renderStatus();
+}
+/* ================= interaksi ================= */
+['q'].forEach((id) => $(id).addEventListener('input', renderTable));
+['fBulan', 'fProduk'].forEach((id) => $(id).addEventListener('change', renderTable));
+document.querySelectorAll('th.s').forEach((th) => th.addEventListener('click', () => {
+  const c = th.dataset.c; S.sort = { c, asc: S.sort.c === c ? !S.sort.asc : true }; renderTable();
+}));
+$('btnCsv').addEventListener('click', async () => {
+  const esc2 = (v) => { v = String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  const lines = ['Bulan,Jenis Produk,Produk Terjual,Sisa Stok,Revenue Produk', ...S.rows.map((r) => [r.bulan, r.produk, r.terjual, r.stok, r.revenue].map(esc2).join(','))];
+  try { const dl = await claude.use('downloads'); if (!dl) { alert('Export tidak tersedia di tampilan ini.'); return; } await dl.save({ filename: 'data-penjualan.csv', data: lines.join('\n') }); } catch (e) { /* dibatalkan */ }
+});
+const side = $('side'), scrim = $('scrim');
+const toggle = (o) => { side.classList.toggle('open', o); scrim.classList.toggle('show', o); };
+$('burger').onclick = () => toggle(true); scrim.onclick = () => toggle(false);
+document.querySelectorAll('#nav a').forEach((a) => a.addEventListener('click', () => toggle(false)));
+// scrollspy
+const links = [...document.querySelectorAll('#nav a')];
+const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) links.forEach((l) => l.classList.toggle('active', l.getAttribute('href') === '#' + e.target.id)); }), { rootMargin: '-30% 0px -60% 0px' });
+['ringkasan', 'grafik', 'analisis', 'tabel'].forEach((id) => io.observe($(id)));
+
+$('srcReset').addEventListener('click', () => { S.version = ''; $('srcFile').value = ''; applyData(EMBEDDED, 'embedded'); });
+$('srcFile').addEventListener('change', (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => { try { const m = parseCSV(String(rd.result).replace(/^\uFEFF/, '')); applyData({ headers: m[0] || [], values: m.slice(1) }, 'file'); } catch (err) { S.sheet = 'error'; S.sheetMsg = err.message; renderStatus(); } };
+  rd.readAsText(f);
+});
+applyData(EMBEDDED, 'embedded');
+</script>
+</body>
+</html>
